@@ -93,7 +93,7 @@ Install the following:
 ### Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Lumiddigitals/IT-HELP-DESK.git
 ```
 
 ### Navigate into the Project
@@ -116,7 +116,7 @@ Add the following variables:
 
 ```env
 PORT=3000
-MONGO_URI=your_mongodb_connection_string
+MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
 JWT_EXPIRES_IN=1d
 ```
@@ -128,7 +128,7 @@ Replace the placeholder values with your actual configuration.
 ### Start the Application
 
 ```bash
-npm run dev
+npm start
 ```
 
 The server should start on port 3000 after successfully connecting to MongoDB.
@@ -216,7 +216,7 @@ IT-HELP-DESK/
 │   │
 │   └── server.js
 │
-├── .env
+├
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
