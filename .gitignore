@@ -1,0 +1,9 @@
+# Protect environment variables and sensitive credentials
+.env
+.env.*
+
+# Exclude installed Node.js dependencies
+node_modules/
+
+# Exclude debug logs
+npm-debug.log*
