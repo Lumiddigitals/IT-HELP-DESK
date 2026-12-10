@@ -1,9 +1,18 @@
 
+// Import Mongoose to validate MongoDB document IDs
+import mongoose from "mongoose";
+
 // Import the Ticket model for creating and managing ticket records
 import Ticket from "../models/ticket.js";
 
 // Import the User model to verify support staff accounts
 import User from "../models/user.js";
+
+// Checks whether a supplied value is a valid MongoDB ObjectId
+const isValidObjectId = (id) => {
+    // Return true only when the ID has a valid MongoDB ObjectId format
+    return mongoose.Types.ObjectId.isValid(id);
+};
 
 // Creates a new support ticket using approved employee-submitted fields
 const createTicket = async (ticketData, userId) => {
@@ -64,6 +73,13 @@ const getAllTickets = async (user) => {
 // Retrieves a single ticket if the authenticated user has permission to access it
 const getTicketById = async (ticketId, user) => {
 
+    // Reject invalid MongoDB ticket IDs before querying the database
+    if (!isValidObjectId(ticketId)) {
+        const error = new Error("Invalid ticket ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
     // Start with a query containing the requested ticket ID
     let query = {
         _id: ticketId
@@ -95,6 +111,13 @@ const getTicketById = async (ticketId, user) => {
 
 // Updates an existing support ticket based on the user's permissions
 const updateTicket = async (ticketId, updateData, user) => {
+
+    // Reject invalid MongoDB ticket IDs before querying the database
+    if (!isValidObjectId(ticketId)) {
+        const error = new Error("Invalid ticket ID");
+        error.statusCode = 400;
+        throw error;
+    }
 
     // Prepare a database query using the requested ticket ID
     let query = {
@@ -138,6 +161,20 @@ const updateTicket = async (ticketId, updateData, user) => {
     // Define the fields permitted through the general ticket update endpoint
     const allowedFields = ["title", "description", "category"];
 
+    // Reject update requests that do not contain any permitted fields
+    const hasUpdateFields = allowedFields.some(
+        (field) => updateData[field] !== undefined
+    );
+
+    // Return a validation error when no permitted fields are supplied
+    if (!hasUpdateFields) {
+        const error = new Error(
+            "At least one valid field is required for update"
+        );
+        error.statusCode = 400;
+        throw error;
+    }
+
     // Identify submitted fields that are not permitted
     const restrictedFields = Object.keys(updateData).filter(
         (field) => !allowedFields.includes(field)
@@ -151,7 +188,6 @@ const updateTicket = async (ticketId, updateData, user) => {
 
         // Set the HTTP status code for invalid update input
         error.statusCode = 400;
-
         throw error;
     }
 
@@ -171,6 +207,16 @@ const updateTicket = async (ticketId, updateData, user) => {
 
 // Assigns an existing support ticket to an active support staff member
 const assignTicket = async (ticketId, supportUserId) => {
+
+    // Validate both the ticket ID and support staff user ID
+    if (
+        !isValidObjectId(ticketId) ||
+        !isValidObjectId(supportUserId)
+    ) {
+        const error = new Error("Invalid ticket ID or support user ID");
+        error.statusCode = 400;
+        throw error;
+    }
 
     // Find the ticket that the administrator wants to assign
     const ticket = await Ticket.findById(ticketId);
@@ -209,9 +255,15 @@ const assignTicket = async (ticketId, supportUserId) => {
     return ticket;
 };
 
-
 // Updates the status of a ticket based on the user's role and permissions
 const updateTicketStatus = async (ticketId, newStatus, user) => {
+
+    // Reject invalid MongoDB ticket IDs before querying the database
+    if (!isValidObjectId(ticketId)) {
+        const error = new Error("Invalid ticket ID");
+        error.statusCode = 400;
+        throw error;
+    }
 
     // Find the ticket using its ID
     const ticket = await Ticket.findById(ticketId);
@@ -233,7 +285,9 @@ const updateTicketStatus = async (ticketId, newStatus, user) => {
 
     // Allow administrators to update any ticket
     else if (user.role !== "support" && user.role !== "admin") {
-        const error = new Error("You are not authorized to update ticket status");
+        const error = new Error(
+            "You are not authorized to update ticket status"
+        );
         error.statusCode = 403;
         throw error;
     }
@@ -247,7 +301,6 @@ const updateTicketStatus = async (ticketId, newStatus, user) => {
     // Return the updated ticket
     return ticket;
 };
-
 
 // Export ticket services for use in application controllers
 export {

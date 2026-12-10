@@ -60,8 +60,8 @@ const protect = async (req, res, next) => {
 let user;
 
 try {
-    // Find the user whose ID is stored in the verified JWT payload
-    user = await User.findById(decoded.userId);
+    // Retrieve the authenticated user's account without exposing the password hash
+user = await User.findById(decoded.userId).select("-password");
 } catch (error) {
     // Forward unexpected database errors to centralized error handling
     return next(error);
