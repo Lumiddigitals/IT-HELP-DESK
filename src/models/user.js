@@ -7,14 +7,18 @@ const userSchema = new mongoose.Schema(
             required: true,
             trim: true
         },
+// Define the email field and its validation rules
+email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
 
-        email: {
-            type: String,
-            required: true,
-            unique: true,
-            lowercase: true,
-            trim: true
-        },
+    // Reject email addresses that do not follow a valid format
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please provide a valid email address"]
+},
+
 
         password: {
             type: String,

@@ -3,6 +3,18 @@ import { registerUser, loginUser } from "../services/authService.js";
 // Handles incoming user registration requests
 const registerController = async (req, res, next) => {
     try {
+        // Ensure the login request contains the required credentials
+if (!req.body || !req.body.email || !req.body.password) {
+
+    // Create an error for missing login information
+    const error = new Error("Email and password are required");
+
+    // Assign HTTP 400 because the request is incomplete
+    error.statusCode = 400;
+
+    // Forward the error to centralized error handling
+    throw error;
+}
         // Pass the registration data to the authentication service
         const newUser = await registerUser(req.body);
 

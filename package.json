@@ -1,15 +1,22 @@
+
 {
   "name": "it-help-desk",
   "version": "1.0.0",
+  "description": "A backend IT Help Desk Ticketing and Support Management System built with Node.js, Express, and MongoDB.",
   "type": "module",
-  "description": "",
-  "main": "index.js",
- "scripts": {
-  "start": "node src/server.js",
-  "test": "echo \"Error: no test specified\" && exit 1"
-},
-  "keywords": [],
-  "author": "",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "IT-help-desk",
+    "ticket-management",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "REST-API"
+  ],
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",

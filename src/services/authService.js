@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
 
-// Hashes a user's password before it is stored in the databas
+// Hashes a user's password before it is stored in the database
 const hashPassword = async (password) => {
     const saltRounds = 12;
 
@@ -119,6 +119,21 @@ if (!isPasswordCorrect) {
     // Use HTTP 401 because the supplied credentials are incorrect
     error.statusCode = 401;
 
+    throw error;
+}
+
+
+
+// Ensure the JWT secret is configured before generating a token
+if (!process.env.JWT_SECRET) {
+
+    // Create an error when the JWT secret is missing
+    const error = new Error("JWT_SECRET is not configured");
+
+    // Assign HTTP 500 because this is a server configuration problem
+    error.statusCode = 500;
+
+    // Stop token generation when the secret is unavailable
     throw error;
 }
 

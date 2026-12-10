@@ -46,6 +46,20 @@ const protect = async (req, res, next) => {
     let decoded;
 
     try {
+
+// Ensure the JWT secret exists before verifying authentication tokens
+if (!process.env.JWT_SECRET) {
+
+    // Create an error for the missing server configuration
+    const error = new Error("JWT_SECRET is not configured");
+
+    // Assign HTTP 500 because the problem is on the server
+    error.statusCode = 500;
+
+    // Forward the error to centralized error handling
+    return next(error);
+}
+
         // Verify the token using the application's secret key
         decoded = jwt.verify(token, process.env.JWT_SECRET);
     } catch (error) {

@@ -30,6 +30,19 @@ app.use("/api/v1/tickets", ticketRoutes);
 // Register authentication API routes
 app.use("/api/v1/auth", authRoutes);
 
+// Handle requests to API endpoints that do not exist
+app.use((req, res, next) => {
+
+    // Create a 404 error for an unknown endpoint
+    const error = new Error(`Route not found: ${req.originalUrl}`);
+
+    // Assign the HTTP 404 status code
+    error.statusCode = 404;
+
+    // Pass the error to the centralized error handler
+    next(error);
+});
+
 // Register centralized error handling after all API routes
 app.use(errorHandler);
 

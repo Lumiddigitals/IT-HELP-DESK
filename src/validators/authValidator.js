@@ -18,7 +18,8 @@ const validateRegistration = [
         .notEmpty()
         .withMessage("Email is required")
         .isEmail()
-        .withMessage("Please provide a valid email address"),
+        .withMessage("Please provide a valid email address")
+        .normalizeEmail(),
 
     // Ensure the password meets the minimum security requirement
     body("password")
@@ -37,7 +38,8 @@ const validateLogin = [
         .notEmpty()
         .withMessage("Email is required")
         .isEmail()
-        .withMessage("Please provide a valid email address"),
+        .withMessage("Please provide a valid email address")
+        .normalizeEmail(),
 
     // Ensure a password is provided
     body("password")

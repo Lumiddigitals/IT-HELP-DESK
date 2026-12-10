@@ -128,6 +128,19 @@ const assignTicketController = async (req, res, next) => {
     // Handle ticket assignment and forward unexpected errors
     try {
 
+        // Ensure the administrator supplied the support staff user ID
+        if (!req.body.supportUserId) {
+
+            // Create an error for the missing assignment information
+            const error = new Error("Support user ID is required");
+
+            // Set HTTP 400 because the request is incomplete
+            error.statusCode = 400;
+
+            // Forward the error to centralized error handling
+            throw error;
+        }
+
         // Assign the requested ticket to the selected support staff member
         const ticket = await assignTicket(
             req.params.id,
@@ -155,7 +168,6 @@ const assignTicketController = async (req, res, next) => {
         next(error);
     }
 };
-
 
 // Handles requests to update the status of a support ticket
 const updateTicketStatusController = async (req, res, next) => {
@@ -187,11 +199,10 @@ const updateTicketStatusController = async (req, res, next) => {
 
     } catch (error) {
 
-        // Forward errors to centralized error handling middleware
+        // Forward errors to centralized error handling
         next(error);
     }
 };
-
 
 // Export ticket controllers for use in application routes
 export {

@@ -1,5 +1,5 @@
 
-// Import body to validate fields submitted in request bodies
+ // Import body to validate fields submitted in request bodies
 import { body } from "express-validator";
 
 // Define validation rules for creating a support ticket
@@ -70,6 +70,29 @@ const validateUpdateTicket = [
             throw new Error("At least one valid field must be provided");
         }
 
+        // Allow the request when a permitted field exists
+        return true;
+    }),
+
+    // Reject fields that are not permitted in general ticket updates
+    body().custom((value, { req }) => {
+
+        // Define all fields allowed through the general update endpoint
+        const allowedFields = ["title", "description", "category"];
+
+        // Find fields that are not included in the permitted list
+        const restrictedFields = Object.keys(req.body).filter(
+            (field) => !allowedFields.includes(field)
+        );
+
+        // Reject the request if restricted fields are submitted
+        if (restrictedFields.length > 0) {
+            throw new Error(
+                "One or more fields cannot be updated through this endpoint"
+            );
+        }
+
+        // Allow the request when all submitted fields are permitted
         return true;
     })
 ];

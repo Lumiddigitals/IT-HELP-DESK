@@ -4,20 +4,23 @@ import mongoose from "mongoose";
 
 // Define the structure and validation rules for support tickets
 const ticketSchema = new mongoose.Schema(
-    {
-        // Store a short title describing the reported IT problem
-        title: {
-            type: String,
-            required: true,
-            trim: true
-        },
+    { // Store a short title describing the reported IT problem
+title: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 5,
+    maxlength: 120
+},
 
-        // Store detailed information about the reported problem
-        description: {
-            type: String,
-            required: true,
-            trim: true
-        },
+// Store detailed information about the reported problem
+description: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 10,
+    maxlength: 2000
+},
 
         // Identify the category of IT problem reported
         category: {

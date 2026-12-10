@@ -2,6 +2,9 @@
 // Import Express to create and manage ticket routes
 import express from "express";
 
+// Import body to validate ticket assignment request data
+import { body } from "express-validator";
+
 // Import authentication, authorization, and request validation middleware
 import {
     protect,
@@ -25,6 +28,16 @@ import {
     validateUpdateTicket,
     validateTicketStatus
 } from "../validators/ticketValidator.js";
+
+// Validate the support staff ID supplied during ticket assignment
+const validateTicketAssignment = [
+    body("supportUserId")
+        .trim()
+        .notEmpty()
+        .withMessage("Support user ID is required")
+        .isMongoId()
+        .withMessage("A valid support user ID is required")
+];
 
 // Create an Express router for ticket-related endpoints
 const router = express.Router();
@@ -66,6 +79,8 @@ router.patch(
     "/:id/assign",
     protect,
     authorizeRoles("admin"),
+    validateTicketAssignment,
+    validateRequest,
     assignTicketController
 );
 

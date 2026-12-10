@@ -6,14 +6,14 @@ The IT Help Desk Ticketing and Support Management System is a backend applicatio
 
 The system allows employees to report technical problems, support staff to handle assigned tickets, and administrators to manage ticket assignments and monitor support activities.
 
-The application provides secure authentication, role-based authorization, ticket management, and request validation.
+The application provides secure authentication, role-based authorization, ticket management, request validation, and centralized error handling.
 
 ## 2. Technologies Used
 
 - **Node.js** – JavaScript runtime environment.
 - **Express.js** – Backend web framework.
-- **MongoDB Atlas** – Cloud database.
-- **Mongoose** – MongoDB object data modelling.
+- **MongoDB Atlas** – Cloud database service.
+- **Mongoose** – MongoDB object data modelling library.
 - **JSON Web Token (JWT)** – User authentication.
 - **bcrypt** – Password hashing.
 - **express-validator** – Request validation.
@@ -35,7 +35,7 @@ The system supports three user roles:
 
 - Log in securely.
 - View tickets assigned to them.
-- Update assigned ticket information.
+- Update information on assigned tickets, subject to system permissions.
 - Update the status of assigned tickets.
 
 ### Administrator
@@ -45,6 +45,8 @@ The system supports three user roles:
 - Assign tickets to active support staff.
 - Update ticket information and status.
 
+**Note:** Public user registration creates employee accounts. Support staff and administrator accounts require controlled role assignment.
+
 ## 4. Core Features
 
 - User registration and login.
@@ -53,11 +55,12 @@ The system supports three user roles:
 - Role-based access control.
 - Support ticket creation.
 - Ticket retrieval and updates.
-- Ticket assignment.
+- Ticket assignment to support staff.
 - Ticket status management.
 - Input validation.
 - Centralized error handling.
 - MongoDB database integration.
+- Restricted ticket access based on user roles.
 
 ## 5. Ticket Categories
 
@@ -69,7 +72,18 @@ The system supports the following ticket categories:
 - Account Access
 - Other
 
-## 6. Ticket Statuses
+## 6. Ticket Priority Levels
+
+Each ticket has a priority level:
+
+- Low
+- Medium
+- High
+- Critical
+
+The default priority is Medium.
+
+## 7. Ticket Statuses
 
 Tickets can have the following statuses:
 
@@ -79,11 +93,11 @@ Tickets can have the following statuses:
 - Resolved
 - Closed
 
-## 7. Installation and Setup
+## 8. Installation and Setup
 
 ### Prerequisites
 
-Install the following:
+Install or create the following:
 
 - Node.js
 - MongoDB Atlas account
@@ -112,7 +126,7 @@ npm install
 
 Create a `.env` file in the project root directory.
 
-Add the following variables:
+Add the following environment variables:
 
 ```env
 PORT=3000
@@ -123,7 +137,7 @@ JWT_EXPIRES_IN=1d
 
 Replace the placeholder values with your actual configuration.
 
-**Security:** Never upload your `.env` file or expose your database credentials and JWT secret.
+**Security:** Never upload your `.env` file to GitHub or expose your MongoDB credentials and JWT secret.
 
 ### Start the Application
 
@@ -133,55 +147,72 @@ npm start
 
 The server should start on port 3000 after successfully connecting to MongoDB.
 
-## 8. API Endpoints
+## 9. API Endpoints
 
-Base URL:
+### Base URL
 
-`http://localhost:3000/api/v1`
+```text
+http://localhost:3000/api/v1
+```
 
 ### Authentication Endpoints
 
-| Method | Endpoint         | Description     |
-| ------ | ---------------- | --------------- |
-| POST   | `/auth/register` | Register a user |
-| POST   | `/auth/login`    | Log in a user   |
+| Method | Endpoint         | Description                     | Access |
+| ------ | ---------------- | ------------------------------- | ------ |
+| POST   | `/auth/register` | Register a new employee account | Public |
+| POST   | `/auth/login`    | Authenticate an existing user   | Public |
 
 ### Ticket Endpoints
 
-| Method | Endpoint              | Description                 | Access                        |
-| ------ | --------------------- | --------------------------- | ----------------------------- |
-| POST   | `/tickets`            | Create a ticket             | Authenticated users           |
-| GET    | `/tickets`            | Retrieve accessible tickets | Authenticated users           |
-| GET    | `/tickets/:id`        | Retrieve a specific ticket  | Authorized users              |
-| PATCH  | `/tickets/:id`        | Update ticket information   | Authorized users              |
-| PATCH  | `/tickets/:id/assign` | Assign a ticket             | Administrator                 |
-| PATCH  | `/tickets/:id/status` | Update ticket status        | Support staff / Administrator |
+| Method | Endpoint              | Description                         | Access                          |
+| ------ | --------------------- | ----------------------------------- | ------------------------------- |
+| POST   | `/tickets`            | Create a support ticket             | Authenticated users             |
+| GET    | `/tickets`            | Retrieve accessible tickets         | Authenticated users             |
+| GET    | `/tickets/:id`        | Retrieve a specific ticket          | Authenticated users with access |
+| PATCH  | `/tickets/:id`        | Update permitted ticket information | Authorized users                |
+| PATCH  | `/tickets/:id/assign` | Assign a ticket to support staff    | Administrator                   |
+| PATCH  | `/tickets/:id/status` | Update ticket status                | Support staff / Administrator   |
 
-## 9. Authentication
+### Ticket Access Rules
 
-Protected endpoints require a valid JWT.
+- Employees can access their own tickets.
+- Support staff can access tickets assigned to them.
+- Administrators can access all tickets.
+- Employees can update their own open tickets.
+- Support staff can update tickets assigned to them, subject to the implemented permissions.
+- Only administrators can assign tickets.
+- Only support staff and administrators can update ticket status.
+
+## 10. Authentication
+
+Protected API endpoints require a valid JSON Web Token (JWT).
+
+After successfully logging in, the application returns an authentication token.
 
 In Postman:
 
 1. Open the Authorization tab.
-2. Select Bearer Token.
+2. Select **Bearer Token**.
 3. Enter the token received after login.
+4. Send the request to the protected endpoint.
 
-The application verifies the token before allowing access to protected resources.
+The application verifies the token before granting access to protected resources.
 
-## 10. Security Measures
+## 11. Security Measures
 
-The application implements:
+The application implements the following security measures:
 
 - Password hashing using bcrypt.
-- JWT authentication.
+- JWT-based user authentication.
 - Role-based authorization.
-- Request validation.
+- Request validation using express-validator.
 - Restricted access to tickets based on user roles.
+- Validation of ticket assignment information.
 - Protection against unauthorized ticket assignment.
 - Environment variables for sensitive configuration.
+- Centralized error handling.
 
-## 11. Project Structure
+## 12. Project Structure
 
 ```text
 IT-HELP-DESK/
@@ -216,20 +247,20 @@ IT-HELP-DESK/
 │   │
 │   └── server.js
 │
-├
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
 └── README.md
 ```
 
-## 12. Testing
+## 13. Testing
 
 The API endpoints were tested using Postman.
 
 Testing covered:
 
 - Successful user registration and login.
+- Duplicate user registration.
 - Ticket creation and retrieval.
 - Ticket updates.
 - Authentication failures.
@@ -237,9 +268,11 @@ Testing covered:
 - Administrator ticket assignment.
 - Support staff ticket status updates.
 - Invalid request data.
+- Invalid ticket IDs.
+- Requests to unavailable API endpoints.
 
-## 13. Conclusion
+## 14. Conclusion
 
 The IT Help Desk Ticketing and Support Management System provides a structured backend solution for managing organizational IT support requests.
 
-It uses authentication, authorization, validation, and database management to support secure ticket handling and improve the organization of IT support activities.
+It uses authentication, authorization, request validation, and database management to support secure ticket handling and improve the organization of IT support activities.
